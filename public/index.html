@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Papelería El Estudiante · Inventario</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <h1>Papelería "El Estudiante"</h1>
+  </header>
+
+  <main>
+    <!-- Formulario para crear o editar un producto -->
+    <section class="panel">
+      <h2 id="tituloForm">Nuevo producto</h2>
+      <form id="formProducto">
+        <input type="hidden" id="id">
+        <input id="codigo" placeholder="Código (ej. CUA-001)" required>
+        <input id="nombre" placeholder="Nombre" required>
+        <input id="precio" type="number" step="0.01" min="0" placeholder="Precio Q" required>
+        <input id="stock" type="number" min="0" placeholder="Stock" required>
+        <select id="categoria" required></select>
+        <button type="submit">Guardar</button>
+        <button type="button" id="cancelar">Cancelar</button>
+      </form>
+    </section>
+
+    <!-- Tabla que se llenará con los datos de la API -->
+    <section class="panel">
+      <div class="barra">
+        <h2>Productos</h2>
+        <input id="buscar" placeholder="Buscar por nombre...">
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </section>
+
+    <p id="mensaje"></p>
+  </main>
+
+  <footer>Ing. Guilmar Urizar, Instructor Intecap CQH (Creido)</footer>
+  <script src="app.js"></script>
+</body>
+</html>

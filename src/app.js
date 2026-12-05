@@ -1,0 +1,21 @@
+// Aquí configuramos Express para recibir JSON y servir la página de public.
+// También registramos las rutas de la API y, al final, el manejo de errores.
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+
+const app = express();
+
+app.use(cors({ origin: process.env.CORS_ORIGEN || '*' }));
+app.use(express.json());
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
+app.get('/api/salud', (req, res) => {
+  res.json({ ok: true, mensaje: 'API Papelería funcionando' });
+});
+app.use('/api/categorias', require('./routes/categorias'));
+app.use('/api/productos', require('./routes/productos'));
+const { noEncontrado, manejarErrores } = require('./middlewares/errores');
+module.exports = app;
+app.use(noEncontrado);
+app.use(manejarErrores);
