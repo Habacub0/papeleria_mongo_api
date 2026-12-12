@@ -1,4 +1,5 @@
 const Producto = require('../models/Producto');
+const { rm } = require('node:fs/promises');
 
 // Listar productos y aplicar los filtros que lleguen en la URL
 exports.listar = async (req, res, next) => {
@@ -81,4 +82,34 @@ exports.eliminar = async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+};
+// Guardar en el producto la ruta de la imagen recibida por Multer.
+exports.subirImagen = async (req, res, next) => {
+  if (!req.file) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Adjunta una imagen en el campo "imagen"'
+    });
+  }
+
+  let producto;
+  try {
+    producto = await Producto.findByIdAndUpdate(
+      req.params.id,
+      { imagen: `/uploads/${req.file.filename}` },
+      { new: true }
+    );
+
+    if (!producto) {
+      const error = new Error('Producto no encontrado');
+      error.status = 404;
+      throw error;
+    }
+  } catch (error) {
+    // Limpiar el archivo recién subido si no pudo vincularse.
+    await rm(req.file.path, { force: true }).catch(console.error);
+    return next(error);
+  }
+
+  res.json({ ok: true, datos: producto });
 };

@@ -9,6 +9,7 @@ const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGEN || '*' }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 app.get('/api/salud', (req, res) => {
   res.json({ ok: true, mensaje: 'API Papelería funcionando' });

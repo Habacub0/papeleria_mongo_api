@@ -27,6 +27,9 @@ function manejarErrores(err, req, res, next) {
       error: `Ya existe un registro con ese ${campos}`
     });
   }
+  if (err.name === 'MulterError') {
+  return res.status(400).json({ ok: false, error: err.message });
+  }
 
   const status = err.status || 500;
   if (status === 500) {

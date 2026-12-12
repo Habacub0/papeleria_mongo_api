@@ -34,6 +34,10 @@ const productoSchema = new Schema({
     ref: 'Categoria',
     required: [true, 'La categoría es obligatoria']
   },
+  imagen: {
+  type: String,
+  default: ''
+  },
   activo: {
     type: Boolean,
     default: true
