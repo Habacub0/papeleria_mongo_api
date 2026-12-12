@@ -20,5 +20,6 @@ app.use('/api/auth', require('./routes/auth'));
 const { noEncontrado, manejarErrores } = require('./middlewares/errores');
 module.exports = app;
 app.use('/api/clientes', require('./routes/clientes'));
+app.use('/api/ventas', require('./routes/ventas'));
 app.use(noEncontrado);
 app.use(manejarErrores);
