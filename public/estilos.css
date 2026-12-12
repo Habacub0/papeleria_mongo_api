@@ -80,3 +80,34 @@ footer {
   font-size: 13px;
   padding: 20px;
 }
+#sesion {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#sesion form {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+#salir { background: #64748b; }
+
+td img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.subir {
+  background: #059669;
+  color: #fff;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.subir input { display: none; }

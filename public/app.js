@@ -1,12 +1,19 @@
 const API = '/api';
 const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem('token') || '';
+
 
 // Enviar peticiones a la API y leer su respuesta.
 async function api(ruta, opciones = {}) {
-  const respuesta = await fetch(API + ruta, {
-    ...opciones,
-    headers: { 'Content-Type': 'application/json' }
-  });
+  const headers = opciones.body instanceof FormData
+    ? {}
+    : { 'Content-Type': 'application/json' };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const respuesta = await fetch(API + ruta, { ...opciones, headers });
 
   if (respuesta.status === 204) return null;
 
@@ -39,6 +46,115 @@ function escapar(texto) {
 
   return String(texto ?? '').replace(/[&<>"']/g, caracter => entidades[caracter]);
 }
+function llenarOpcionesVenta(id, registros, textoInicial) {
+  const select = $(id);
+  const valorAnterior = select.value;
+  select.replaceChildren(new Option(textoInicial, ''));
+
+  for (const registro of registros) {
+    select.add(new Option(registro.nombre, registro._id));
+  }
+
+  if (registros.some(registro => registro._id === valorAnterior)) {
+    select.value = valorAnterior;
+  }
+}
+
+async function cargarProductosVenta() {
+  const { datos } = await api('/productos');
+  const disponibles = datos.filter(producto => producto.stock > 0);
+  llenarOpcionesVenta('ventaProducto', disponibles, 'Selecciona un producto');
+}
+
+async function cargarOpcionesVenta() {
+  const { datos } = await api('/clientes');
+  llenarOpcionesVenta('ventaCliente', datos, 'Selecciona un cliente');
+  await cargarProductosVenta();
+}
+async function actualizarInventario() {
+  await cargarProductos();
+
+  if (token) {
+    await cargarProductosVenta();
+  }
+}
+
+$('formVenta').addEventListener('submit', async evento => {
+  evento.preventDefault();
+
+  const boton = evento.currentTarget.querySelector('button[type="submit"]');
+  boton.disabled = true;
+
+  try {
+    const { datos: venta } = await api('/ventas', {
+      method: 'POST',
+      body: JSON.stringify({
+        cliente_id: $('ventaCliente').value,
+        items: [{
+          producto_id: $('ventaProducto').value,
+          cantidad: Number($('ventaCantidad').value)
+        }]
+      })
+    });
+
+    $('ventaCantidad').value = '1';
+    mensaje(`Venta registrada. Total Q ${venta.total.toFixed(2)}`);
+
+    await actualizarInventario().catch(() => {
+      mensaje('Venta registrada. Recarga la página para ver el stock actualizado.', true);
+    });
+  } catch (error) {
+    mensaje(error.message, true);
+  } finally {
+    boton.disabled = false;
+  }
+});
+function mostrarSesion() {
+  const haySesion = Boolean(token);
+  $('panelVenta').hidden = !haySesion;
+
+  if (haySesion) {
+    cargarOpcionesVenta().catch(error => mensaje(error.message, true));
+  }
+
+  $('formLogin').hidden = haySesion;
+  $('bienvenida').hidden = !haySesion;
+  $('salir').hidden = !haySesion;
+  $('bienvenida').textContent = haySesion
+    ? `Hola, ${sessionStorage.getItem('nombre')}`
+    : '';
+}
+
+$('formLogin').addEventListener('submit', async evento => {
+  evento.preventDefault();
+
+  try {
+    const respuesta = await api('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: $('email').value,
+        password: $('password').value
+      })
+    });
+
+    token = respuesta.token;
+    sessionStorage.setItem('token', token);
+    sessionStorage.setItem('nombre', `${respuesta.usuario.nombre} (${respuesta.usuario.rol})`);
+    $('formLogin').reset();
+    mostrarSesion();
+  } catch (error) {
+    mensaje(error.message, true);
+  }
+});
+
+$('salir').addEventListener('click', () => {
+  token = '';
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('nombre');
+  mostrarSesion();
+});
+
+mostrarSesion();
 
 async function cargarCategorias() {
   const { datos } = await api('/categorias');
@@ -56,6 +172,11 @@ async function cargarProductos() {
 
   $('tabla').innerHTML = datos.map(producto => `
     <tr>
+      <td>
+        ${producto.imagen
+       ? `<img src="${escapar(producto.imagen)}" alt="${escapar(producto.nombre)}">`
+        : '—'}
+      </td>
       <td>${escapar(producto.codigo)}</td>
       <td>${escapar(producto.nombre)}</td>
       <td>${escapar(producto.categoria_id?.nombre)}</td>
@@ -65,8 +186,18 @@ async function cargarProductos() {
         <button onclick="editar('${producto._id}')">Editar</button>
         <button onclick="eliminar('${producto._id}')">Eliminar</button>
       </td>
+      <td>
+        <label class="subir">
+        Imagen
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onchange="subirImagen('${producto._id}', this)"
+        >
+      </label>
+      </td>
     </tr>
-  `).join('') || '<tr><td colspan="6">Sin productos</td></tr>';
+  `).join('') || '<tr><td colspan="7">Sin productos</td></tr>';
 }
 
 // Crear con POST o actualizar con PUT según el ID del formulario.
@@ -119,7 +250,25 @@ async function eliminar(id) {
     mensaje(error.message, true);
   }
 }
+async function subirImagen(id, input) {
+  const archivo = input.files[0];
+  if (!archivo) return;
 
+  const datos = new FormData();
+  datos.append('imagen', archivo);
+
+  try {
+    await api(`/productos/${id}/imagen`, {
+      method: 'POST',
+      body: datos
+    });
+
+    mensaje('Imagen subida');
+    await cargarProductos();
+  } catch (error) {
+    mensaje(error.message, true);
+  }
+}
 function limpiar() {
   $('formProducto').reset();
   $('id').value = '';

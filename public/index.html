@@ -8,8 +8,18 @@
 </head>
 <body>
   <header>
-    <h1>Papelería "El Estudiante"</h1>
-  </header>
+  <h1>Papelería "El Estudiante"</h1>
+
+  <div id="sesion">
+    <form id="formLogin">
+      <input type="email" id="email" placeholder="Correo" required>
+      <input type="password" id="password" placeholder="Contraseña" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <span id="bienvenida" hidden></span>
+    <button type="button" id="salir" hidden>Salir</button>
+  </div>
+</header>
 
   <main>
     <!-- Formulario para crear o editar un producto -->
@@ -36,6 +46,7 @@
       <table>
         <thead>
           <tr>
+            <th>Imagen</th>
             <th>Código</th>
             <th>Nombre</th>
             <th>Categoría</th>
@@ -47,7 +58,28 @@
         <tbody id="tabla"></tbody>
       </table>
     </section>
+    <section class="panel" id="panelVenta" hidden>
+  <h2>Registrar venta</h2>
 
+  <form id="formVenta">
+    <label>
+      Cliente
+      <select id="ventaCliente" required></select>
+    </label>
+
+    <label>
+      Producto
+      <select id="ventaProducto" required></select>
+    </label>
+
+    <label>
+      Cantidad
+      <input id="ventaCantidad" type="number" min="1" step="1" value="1" required>
+    </label>
+
+    <button type="submit">Registrar venta</button>
+  </form>
+</section>
     <p id="mensaje"></p>
   </main>
 
